@@ -1,0 +1,89 @@
+# config.yaml
+
+# ===================================================================
+# 1. 核心路径配置
+# ===================================================================
+paths:
+  # --- 1a. 输入与脚本 ---
+  raw_data: "../0.rawdata"
+  scripts: "scripts" # 存放 awk/perl/R 脚本的目录
+
+  # --- 1b. 基因集构建中间目录 (与您原版一致) ---
+  fastp_out: "../1.cleandata/fastp_results"
+  bowtie2_out: "../1.cleandata/bowtie2_results"
+  assembly_out: "../2.assembly/assembly_results"
+  megahit_tmp: "../2.assembly/megahit_single_assemblies"
+  prodigal_raw: "../6.prodigal/prodigal_raw_results"
+  prodigal_filtered: "../6.prodigal/prodigal_filtered_results"
+  
+  # --- 1c. 最终基因集目录 ---
+  geneset_dir: "../7.geneset-mmseqs2/unified_geneset"
+  
+  # --- 1d. 新增：下游分析模块输出目录 ---
+  abundance_profiling: "../8.profile"
+  cazy_annotation: "../9.Cazy-annotation"
+  hydrogenase_annotation: "../10.hyd-annotation"
+  kegg_annotation: "../11.KEGG-annotation"
+
+# ===================================================================
+# 2. 数据库与外部文件配置
+# ===================================================================
+db:
+  # --- 2a. 基因集构建 ---
+  host_index: "/data/public/genomes/Capra_hircus/goatgenome"
+  
+  # --- 2b. CAZy 注释 ---
+  # ... 其他数据库路径 ...
+  dbcan_db_dir: "/data/zsz/tool/dbcan/db"
+  cazy_perl_script: "/data/zsz/tool/find_identical_2.pl"  # 新增
+  cazy_r_script: "/data/zsz/tool/combine.r"             # 新增
+  # ... 其他 ...
+  # --- 2c. 氢酶注释 ---
+  diamond_db_all: "/data/liqs/database/Hydrogenase/blast/hyddb.all.dmnd"
+  diamond_db_fefe: "/data/wanglab/zhoux/difff_lactation/01.metagenome/07.annotation/hyddb/Hydrogenase/blast/FeFe_hydrogenase.dmnd"
+  hyd_class_mapping: "/data/wanglab/zhoux/difff_lactation/01.metagenome/07.annotation/hyddb/Hydrogenase/blast/hyd.ID-CLASS.xls"
+
+  # --- 2d. KEGG 注释 ---
+  kofamscan_db_dir: "/data/zsz/tool/kofamscan/db"
+  kegg_scripts_dir: "/data/liqs/bin/zengl/kegg" # 存放kegg相关perl脚本的目录
+
+# ===================================================================
+# 3. 分析参数配置
+# ===================================================================
+params:
+  # --- 3a. 基因集构建 ---
+  fastp_len: 140
+  min_contig_len: 500
+  mmseqs_min_id: 0.95
+  mmseqs_cov_mode: 1
+  mmseqs_c: 0.90
+
+  # --- 3b. 氢酶注释 ---
+  diamond_evalue_initial: "1e-50"
+  diamond_pident_filter: 60
+  diamond_length_filter: 40
+  diamond_evalue_fefe: "1e-50"
+
+  # --- 3c. CAZy 注释 ---
+  dbcan_dia_eval: "1e-102"
+  dbcan_hmm_eval: "1e-15"
+  dbcan_hmm_cov: 0.35
+
+# ===================================================================
+# 4. 资源配置 (线程数)
+# ===================================================================
+threads:
+  fastp: 16
+  bowtie2: 64
+  megahit: 128
+  prodigal: 8
+  mmseqs2: 128
+  bwa_mem: 64         # 新增
+  samtools_sort: 8    # 新增
+  coverm: 128         # 新增
+  dbcan: 128          # 新增
+  diamond: 128        # 新增
+  kofamscan: 128      # 新增
+conda_envs:
+  dbcan: "run_dbcan"    # CAZy注释所需的环境名称
+  kofamscan: "kofamscan" # KEGG注释所需的环境名称
